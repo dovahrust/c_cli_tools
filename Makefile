@@ -1,7 +1,21 @@
-CC ?= cc
+CC             ?= cc
 EXEC_EXTENSION ?= out
-CFLAGS ?= -Wall -Wextra -O2 -std=c11
-make_cp: cp/main.c
-	$(CC) $(CFLAGS) -o cp.$(EXEC_EXTENSION) $<
-clean_cp:
-	rm -f cp.$(EXEC_EXTENSION)
+CFLAGS         ?= -Wall -Wextra -O2 -std=c11
+
+BINS  := bins
+TOOLS := $(patsubst %/,%,$(dir $(wildcard */main.c)))
+
+.PHONY: all clean $(TOOLS)
+
+all: $(TOOLS)
+
+$(TOOLS): %: $(BINS)/%.$(EXEC_EXTENSION)
+
+$(BINS)/%.$(EXEC_EXTENSION): %/main.c | $(BINS)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(BINS):
+	mkdir -p $(BINS)
+
+clean:
+	rm -rf $(BINS)
