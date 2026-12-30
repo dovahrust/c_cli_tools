@@ -2,13 +2,35 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <sys/stat.h>
 
 #define BUFF_SIZE 4096
 
-int main(const int argc, const char **argv) {
-    if (argc != 2) { goto err; }
 
-    const char *src = argv[1];
+int main(int argc, char **argv) {
+    struct stat sb;
+    char *src = NULL;
+
+    for (int i = 1; i < argc; i += 1) {
+        if (stat(argv[i], &sb) != -1) {
+            if (S_ISREG(sb.st_mode)) {
+                src = argv[i];
+                break;
+            } else if (S_ISDIR(sb.st_mode)) {
+                fprintf(stderr, "%s: is a directory\n", argv[i]);
+                goto err;
+            } else {
+                fprintf(stderr, "not a regular file\n");
+                goto err;
+            }
+        }
+    }
+
+    if (src == NULL) {
+        fprintf(stderr, "no input\n");
+        goto err;
+    }
+
     char buff[BUFF_SIZE];
     ssize_t bytes_read;
     int src_fd;
